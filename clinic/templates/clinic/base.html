@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Nomad Clinic{% endblock %} — MedAdmin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sw: 255px;
+            --accent: #10b981;
+            --accent-dk: #059669;
+            --accent-lt: #d1fae5;
+            --accent-sf: #ecfdf5;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --txt: #111827;
+            --muted: #6b7280;
+            --light: #9ca3af;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100vh; color: var(--txt); }
+
+        /* SIDEBAR */
+        #sidebar {
+            width: var(--sw); height: 100vh;
+            background: #fff; border-right: 1px solid var(--border);
+            position: fixed; top: 0; left: 0; z-index: 200;
+            display: flex; flex-direction: column;
+            transition: transform .25s;
+        }
+        .sb-logo {
+            padding: 18px 18px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sb-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .sb-icon i { color: #fff; font-size: .95rem; }
+        .sb-name { font-weight: 700; font-size: .92rem; color: var(--txt); line-height: 1.1; }
+        .sb-sub  { font-size: .68rem; color: var(--muted); }
+        .sb-nav  { flex: 1; padding: 12px 8px; overflow-y: auto; }
+        .sb-lbl  {
+            font-size: .63rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: .09em; color: var(--light);
+            padding: 10px 10px 3px;
+        }
+        .sb-a {
+            display: flex; align-items: center; gap: 9px;
+            padding: 8px 12px; border-radius: 8px;
+            color: var(--muted); text-decoration: none;
+            font-size: .84rem; font-weight: 500;
+            transition: all .15s; margin-bottom: 1px;
+        }
+        .sb-a i { width: 15px; text-align: center; font-size: .82rem; }
+        .sb-a:hover { background: var(--accent-sf); color: var(--accent-dk); }
+        .sb-a.active { background: var(--accent-lt); color: var(--accent-dk); font-weight: 600; }
+        .sb-footer { padding: 10px 8px; border-top: 1px solid var(--border); }
+        .sb-user {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 10px; border-radius: 8px; background: var(--bg);
+        }
+        .sb-av {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .72rem; color: #fff; font-weight: 700; flex-shrink: 0;
+        }
+        .sb-uname { font-size: .79rem; font-weight: 600; color: var(--txt); }
+        .sb-urole { font-size: .67rem; color: var(--muted); }
+        .sb-out { margin-left: auto; color: var(--light); text-decoration: none; font-size: .8rem; transition: color .15s; }
+        .sb-out:hover { color: #ef4444; }
+
+        /* MAIN */
+        #main { margin-left: var(--sw); min-height: 100vh; }
+        .topbar {
+            height: 58px; background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 22px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .tb-title {
+            font-weight: 600; font-size: .92rem; color: var(--txt);
+            display: flex; align-items: center; gap: 9px;
+        }
+        .tb-title::before {
+            content: ''; width: 3px; height: 16px;
+            background: var(--accent); border-radius: 2px;
+        }
+        .tb-pill {
+            background: var(--accent-lt); color: var(--accent-dk);
+            font-size: .71rem; font-weight: 600;
+            padding: 3px 10px; border-radius: 20px;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .tb-pill::before {
+            content: ''; width: 6px; height: 6px;
+            background: var(--accent); border-radius: 50%;
+        }
+        .content { padding: 22px; }
+
+        /* KPI CARDS */
+        .kpi {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 18px 20px;
+            transition: box-shadow .2s;
+        }
+        .kpi:hover { box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+        .kpi-ico {
+            width: 42px; height: 42px; border-radius: 11px;
+            display: flex; align-items: center; justify-content: center; font-size: 1rem;
+        }
+        .kpi-val { font-size: 1.9rem; font-weight: 700; line-height: 1; color: var(--txt); }
+        .kpi-lbl { font-size: .77rem; color: var(--muted); margin-top: 3px; }
+
+        /* DATA TABLE CARD */
+        .dc { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+        .dc-head {
+            padding: 13px 18px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .dc-title { font-weight: 600; font-size: .875rem; display: flex; align-items: center; gap: 7px; }
+        .dc-title i { color: var(--accent); }
+        .table { margin: 0; }
+        .table thead th {
+            background: #fafafa; border-bottom: 1px solid var(--border) !important;
+            font-size: .7rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: .06em; color: var(--muted);
+            padding: 10px 16px; border-top: none;
+        }
+        .table tbody td { padding: 10px 16px; vertical-align: middle; font-size: .85rem; border-color: #f3f4f6; }
+        .table tbody tr:hover td { background: #f9fffe; }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        /* STATUS PILLS */
+        .sp { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: .71rem; font-weight: 600; }
+        .sp::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+        .sp-sch { background: #eff6ff; color: #2563eb; } .sp-sch::before { background: #3b82f6; }
+        .sp-done { background: var(--accent-lt); color: var(--accent-dk); } .sp-done::before { background: var(--accent); }
+        .sp-cancel { background: #fef2f2; color: #dc2626; } .sp-cancel::before { background: #ef4444; }
+
+        /* DOCTOR CARDS */
+        .doc-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 18px;
+            transition: all .2s;
+        }
+        .doc-card:hover { border-color: #a7f3d0; box-shadow: 0 4px 18px rgba(16,185,129,.1); transform: translateY(-2px); }
+        .doc-av {
+            width: 46px; height: 46px; border-radius: 12px;
+            background: var(--accent-lt);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--accent-dk); flex-shrink: 0;
+        }
+        .spec-tag {
+            display: inline-block; background: var(--accent-sf);
+            color: var(--accent-dk); font-size: .68rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 5px;
+        }
+
+        /* CHART CARD */
+        .cc { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+        .cc-title { font-weight: 600; font-size: .875rem; margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+        .cc-title i { color: var(--accent); }
+
+        /* FILTER BAR */
+        .fb { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; }
+        .form-control, .form-select { font-size: .84rem; border-color: var(--border); border-radius: 8px; }
+        .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,.12); }
+        .btn-g { background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: .84rem; font-weight: 500; padding: 7px 14px; }
+        .btn-g:hover { background: var(--accent-dk); color: #fff; }
+        .btn-og { border: 1px solid var(--accent); color: var(--accent-dk); border-radius: 8px; font-size: .84rem; padding: 7px 14px; background: transparent; }
+        .btn-og:hover { background: var(--accent-sf); color: var(--accent-dk); }
+
+        /* PAGINATION */
+        .pagination .page-link { border-radius: 7px !important; margin: 0 2px; font-size: .81rem; color: var(--muted); border-color: var(--border); }
+        .pagination .page-item.active .page-link { background: var(--accent); border-color: var(--accent); }
+        .pagination .page-link:hover { background: var(--accent-sf); color: var(--accent-dk); }
+
+        @media (max-width: 768px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+            #main { margin-left: 0; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav id="sidebar">
+    <div class="sb-logo">
+        <div class="sb-icon"><i class="fa-solid fa-stethoscope"></i></div>
+        <div>
+            <div class="sb-name">Nomad Clinic</div>
+            <div class="sb-sub">Медицинская система</div>
+        </div>
+    </div>
+    <div class="sb-nav">
+        <div class="sb-lbl">Главная</div>
+        <a href="{% url 'dashboard' %}" class="sb-a {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-chart-pie"></i> Дашборд
+        </a>
+        <div class="sb-lbl">Медкарты</div>
+        <a href="{% url 'appointments_list' %}" class="sb-a {% if 'appointment' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="fa-solid fa-calendar-check"></i> Приёмы
+        </a>
+        <a href="{% url 'patients_list' %}" class="sb-a {% if request.resolver_match.url_name == 'patients_list' %}active{% endif %}">
+            <i class="fa-solid fa-user-group"></i> Пациенты
+        </a>
+        <a href="{% url 'doctors_list' %}" class="sb-a {% if request.resolver_match.url_name == 'doctors_list' %}active{% endif %}">
+            <i class="fa-solid fa-user-doctor"></i> Врачи
+        </a>
+        <div class="sb-lbl">Система</div>
+        <a href="/admin/" class="sb-a"><i class="fa-solid fa-gear"></i> Администрирование</a>
+    </div>
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="sb-av">{{ user.username|first|upper }}</div>
+            <div>
+                <div class="sb-uname">{{ user.username }}</div>
+                <div class="sb-urole">Администратор</div>
+            </div>
+            <a href="{% url 'logout' %}" class="sb-out" title="Выйти"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>
+        </div>
+    </div>
+</nav>
+
+<div id="main">
+    <div class="topbar">
+        <div class="tb-title">{% block page_title %}Дашборд{% endblock %}</div>
+        <div class="tb-pill">Онлайн</div>
+    </div>
+    <div class="content">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3 rounded-3 border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

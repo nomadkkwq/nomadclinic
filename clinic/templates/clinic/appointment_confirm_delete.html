@@ -1,0 +1,27 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Удалить приём{% endblock %}
+{% block page_title %}Удалить приём{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px;">
+    <div class="dc">
+        <div class="dc-head">
+            <div class="dc-title" style="color:#dc2626;"><i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i>Подтверждение удаления</div>
+        </div>
+        <div class="p-4">
+            <p style="font-size:.875rem;color:#374151;margin-bottom:20px;">
+                Вы уверены, что хотите удалить приём пациента
+                <strong>{{ appointment.patient.full_name }}</strong>
+                от {{ appointment.appointment_date|date:"d.m.Y H:i" }}?
+            </p>
+            <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <button type="submit" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:.85rem;font-weight:500;cursor:pointer;">
+                    <i class="fa-solid fa-trash me-1"></i>Удалить
+                </button>
+                <a href="{% url 'appointments_list' %}" class="btn-og">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

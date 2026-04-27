@@ -1,0 +1,172 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Дашборд{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block content %}
+<!-- KPI row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+                <div class="kpi-ico" style="background:#eff6ff;">
+                    <i class="fa-solid fa-calendar-check" style="color:#2563eb;"></i>
+                </div>
+                <span style="font-size:.71rem;font-weight:600;background:#eff6ff;color:#2563eb;padding:3px 8px;border-radius:20px;">Всего</span>
+            </div>
+            <div class="kpi-val">{{ total_appointments }}</div>
+            <div class="kpi-lbl">Приёмов</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+                <div class="kpi-ico" style="background:#ecfdf5;">
+                    <i class="fa-solid fa-user-group" style="color:#059669;"></i>
+                </div>
+                <span style="font-size:.71rem;font-weight:600;background:#ecfdf5;color:#059669;padding:3px 8px;border-radius:20px;">База</span>
+            </div>
+            <div class="kpi-val">{{ total_patients }}</div>
+            <div class="kpi-lbl">Пациентов</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+                <div class="kpi-ico" style="background:#faf5ff;">
+                    <i class="fa-solid fa-user-doctor" style="color:#7c3aed;"></i>
+                </div>
+                <span style="font-size:.71rem;font-weight:600;background:#faf5ff;color:#7c3aed;padding:3px 8px;border-radius:20px;">Штат</span>
+            </div>
+            <div class="kpi-val">{{ total_doctors }}</div>
+            <div class="kpi-lbl">Врачей</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+                <div class="kpi-ico" style="background:#fff7ed;">
+                    <i class="fa-solid fa-clock" style="color:#ea580c;"></i>
+                </div>
+                <span style="font-size:.71rem;font-weight:600;background:#fff7ed;color:#ea580c;padding:3px 8px;border-radius:20px;">Сегодня</span>
+            </div>
+            <div class="kpi-val">{{ today_appointments }}</div>
+            <div class="kpi-lbl">Приёмов сегодня</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="cc">
+            <div class="cc-title"><i class="fa-solid fa-chart-area"></i>Приёмы по месяцам</div>
+            <canvas id="lineChart" height="75"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="cc">
+            <div class="cc-title"><i class="fa-solid fa-chart-donut"></i>Статусы приёмов</div>
+            <canvas id="doughnutChart" height="155"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent table -->
+<div class="dc">
+    <div class="dc-head">
+        <div class="dc-title"><i class="fa-solid fa-clock-rotate-left"></i>Последние приёмы</div>
+        <a href="{% url 'appointments_list' %}" class="btn-og">Все приёмы</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Пациент</th><th>ИИН</th><th>Врач</th><th>Дата</th><th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in recent_appointments %}
+                <tr>
+                    <td class="fw-medium">{{ appt.patient.full_name }}</td>
+                    <td><code class="small" style="background:#f3f4f6;padding:2px 6px;border-radius:5px;color:#374151;">{{ appt.patient.iin }}</code></td>
+                    <td>
+                        <div class="small">{{ appt.doctor.full_name }}</div>
+                        <span class="spec-tag">{{ appt.doctor.get_specialization_display }}</span>
+                    </td>
+                    <td class="small text-muted">{{ appt.appointment_date|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        {% if appt.status == 'completed' %}<span class="sp sp-done">Завершён</span>
+                        {% elif appt.status == 'scheduled' %}<span class="sp sp-sch">Запланирован</span>
+                        {% else %}<span class="sp sp-cancel">Отменён</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-5">Нет данных</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+
+    fetch('{% url "api_appointments_by_month" %}')
+        .then(r => r.json())
+        .then(data => {
+            new Chart(document.getElementById('lineChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Приёмы',
+                        data: data.data,
+                        backgroundColor: 'rgba(16,185,129,.15)',
+                        borderColor: '#10b981',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f3f4f6' }, ticks: { color: '#9ca3af' } },
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+                    }
+                }
+            });
+        });
+
+    fetch('{% url "api_appointments_by_status" %}')
+        .then(r => r.json())
+        .then(data => {
+            new Chart(document.getElementById('doughnutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.data,
+                        backgroundColor: ['#10b981', '#3b82f6', '#ef4444'],
+                        borderWidth: 0,
+                        hoverOffset: 5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 14, font: { size: 11 } } }
+                    }
+                }
+            });
+        });
+});
+</script>
+{% endblock %}

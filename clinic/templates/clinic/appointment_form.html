@@ -1,0 +1,36 @@
+{% extends 'clinic/base.html' %}
+{% block title %}{% if form.instance.pk %}Редактировать приём{% else %}Новый приём{% endif %}{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Редактировать приём{% else %}Добавить приём{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width: 560px;">
+    <div class="dc">
+        <div class="dc-head">
+            <div class="dc-title">
+                <i class="fa-solid fa-{% if form.instance.pk %}pen-to-square{% else %}plus{% endif %}"></i>
+                {% if form.instance.pk %}Редактирование приёма{% else %}Новый приём{% endif %}
+            </div>
+        </div>
+        <div class="p-4">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" style="font-size:.8rem;font-weight:600;color:#374151;">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <div class="d-flex gap-2 pt-2">
+                    <button type="submit" class="btn-g">
+                        <i class="fa-solid fa-check me-1"></i>Сохранить
+                    </button>
+                    <a href="{% url 'appointments_list' %}" class="btn-og">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

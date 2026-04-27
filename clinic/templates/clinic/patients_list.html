@@ -1,0 +1,77 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Пациенты{% endblock %}
+{% block page_title %}Пациенты{% endblock %}
+
+{% block content %}
+<div class="fb">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ search }}" class="form-control"
+               placeholder="Поиск по ФИО или ИИН..." style="max-width:340px;">
+        <button type="submit" class="btn-g"><i class="fa-solid fa-magnifying-glass me-1"></i>Найти</button>
+        {% if search %}
+        <a href="{% url 'patients_list' %}" class="btn-og">Сбросить</a>
+        {% endif %}
+    </form>
+</div>
+
+<p style="font-size:.83rem;color:#6b7280;margin-bottom:12px;">
+    Всего пациентов: <strong style="color:#111827;">{{ page_obj.paginator.count }}</strong>
+</p>
+
+<div class="dc">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>#</th><th>ФИО</th><th>ИИН</th><th>Дата рождения</th><th>Телефон</th><th>Адрес</th><th>Зарегистрирован</th></tr>
+            </thead>
+            <tbody>
+                {% for patient in page_obj %}
+                <tr>
+                    <td class="text-muted small">{{ forloop.counter }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width:28px;height:28px;border-radius:50%;background:#ecfdf5;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#059669;flex-shrink:0;">
+                                {{ patient.full_name|first|upper }}
+                            </div>
+                            <span class="fw-medium" style="font-size:.85rem;">{{ patient.full_name }}</span>
+                        </div>
+                    </td>
+                    <td><code style="background:#f3f4f6;padding:2px 6px;border-radius:5px;color:#374151;font-size:.78rem;">{{ patient.iin }}</code></td>
+                    <td class="small text-muted">{{ patient.birth_date|date:"d.m.Y" }}</td>
+                    <td class="small">{{ patient.phone|default:"—" }}</td>
+                    <td class="small text-muted" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ patient.address|default:"—" }}</td>
+                    <td class="small text-muted">{{ patient.created_at|date:"d.m.Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5">
+                        <i class="fa-solid fa-users fa-2x d-block mb-2" style="color:#d1d5db;"></i>
+                        <span class="text-muted small">Пациенты не найдены</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-3">
+    <ul class="pagination pagination-sm justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search }}"><i class="fa-solid fa-chevron-left"></i></a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ search }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search }}"><i class="fa-solid fa-chevron-right"></i></a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

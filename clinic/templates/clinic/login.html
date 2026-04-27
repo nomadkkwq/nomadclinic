@@ -1,0 +1,82 @@
+{% extends 'clinic/base.html' %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex" style="background: #f0fdf4;">
+    <!-- Left decorative panel -->
+    <div class="d-none d-lg-flex flex-column justify-content-between p-5"
+         style="width: 420px; background: linear-gradient(160deg, #059669 0%, #10b981 50%, #34d399 100%); flex-shrink: 0;">
+        <div>
+            <div class="d-flex align-items-center gap-3 mb-5">
+                <div style="width:42px;height:42px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fa-solid fa-stethoscope text-white fs-5"></i>
+                </div>
+                <div>
+                    <div style="color:#fff;font-weight:700;font-size:1.1rem;font-family:'Inter',sans-serif;">Nomad Clinic</div>
+                    <div style="color:rgba(255,255,255,.7);font-size:.72rem;font-family:'Inter',sans-serif;">Медицинская система</div>
+                </div>
+            </div>
+            <h2 style="color:#fff;font-weight:700;font-size:1.9rem;line-height:1.3;font-family:'Inter',sans-serif;">
+                Добро пожаловать<br>в систему учёта
+            </h2>
+            <p style="color:rgba(255,255,255,.75);font-size:.88rem;margin-top:12px;font-family:'Inter',sans-serif;">
+                Управляйте приёмами, пациентами и врачами в одном месте.
+            </p>
+        </div>
+        <div style="color:rgba(255,255,255,.5);font-size:.75rem;font-family:'Inter',sans-serif;">
+            © 2025 Nomad Clinic · Алматы
+        </div>
+    </div>
+
+    <!-- Right login form -->
+    <div class="flex-grow-1 d-flex align-items-center justify-content-center p-4">
+        <div style="width: 100%; max-width: 380px;">
+            <div class="d-lg-none text-center mb-4">
+                <div style="width:48px;height:48px;background:linear-gradient(135deg,#10b981,#34d399);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+                    <i class="fa-solid fa-stethoscope text-white fs-5"></i>
+                </div>
+                <div style="font-weight:700;font-size:1.1rem;font-family:'Inter',sans-serif;color:#111827;">Nomad Clinic</div>
+            </div>
+
+            <h4 style="font-weight:700;color:#111827;font-family:'Inter',sans-serif;margin-bottom:6px;">Вход в систему</h4>
+            <p style="color:#6b7280;font-size:.84rem;font-family:'Inter',sans-serif;margin-bottom:28px;">Введите ваши данные для входа</p>
+
+            {% if form.errors %}
+            <div class="alert border-0 rounded-3 mb-3 py-2 px-3" style="background:#fef2f2;color:#dc2626;font-size:.83rem;">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>Неверный логин или пароль.
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label style="font-size:.8rem;font-weight:600;color:#374151;margin-bottom:6px;display:block;font-family:'Inter',sans-serif;">Логин</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0" style="background:#f9fafb;border-color:#e5e7eb;border-radius:9px 0 0 9px;">
+                            <i class="fa-solid fa-user" style="color:#9ca3af;font-size:.82rem;"></i>
+                        </span>
+                        <input type="text" name="username" class="form-control border-start-0 ps-1"
+                               style="border-color:#e5e7eb;border-radius:0 9px 9px 0;font-size:.85rem;font-family:'Inter',sans-serif;"
+                               placeholder="Введите логин" autofocus required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label style="font-size:.8rem;font-weight:600;color:#374151;margin-bottom:6px;display:block;font-family:'Inter',sans-serif;">Пароль</label>
+                    <div class="input-group">
+                        <span class="input-group-text border-end-0" style="background:#f9fafb;border-color:#e5e7eb;border-radius:9px 0 0 9px;">
+                            <i class="fa-solid fa-lock" style="color:#9ca3af;font-size:.82rem;"></i>
+                        </span>
+                        <input type="password" name="password" class="form-control border-start-0 ps-1"
+                               style="border-color:#e5e7eb;border-radius:0 9px 9px 0;font-size:.85rem;font-family:'Inter',sans-serif;"
+                               placeholder="Введите пароль" required>
+                    </div>
+                </div>
+                <button type="submit"
+                        style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:10px;padding:11px;font-weight:600;font-size:.88rem;font-family:'Inter',sans-serif;cursor:pointer;transition:opacity .15s;"
+                        onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+                    <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Войти
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
